@@ -76,6 +76,12 @@ const userSchema = new mongoose.Schema(
         status: {
             type: Boolean,
             default: true
+        },
+
+        customerCode: {
+            type: String,
+            unique: true,
+            required: true
         }
     },
     {

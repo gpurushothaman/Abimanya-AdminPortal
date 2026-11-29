@@ -36,6 +36,21 @@ const cartSchema = new mongoose.Schema(
             type: String,
             required: true 
         },
+
+        cartToOrderStatus:{
+            type: Boolean,
+            required: true 
+        },
+
+        orderStatus:{
+            type: String,
+            required: false 
+        },
+
+        orderDate: {
+            type: Date,
+            default: null
+        },
     },
     {
         timestamps: true

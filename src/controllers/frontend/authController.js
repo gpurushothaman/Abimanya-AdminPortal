@@ -44,9 +44,8 @@ exports.login = async (req, res) => {
 
   const cartCount = await Cart.countDocuments({
     customerCode: user.customerCode,
+    cartToOrderStatus: false
   });
-
-  console.log("cartCount=",cartCount)
 
   const token = generateToken(user);
 

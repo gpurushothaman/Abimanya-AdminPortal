@@ -18,12 +18,20 @@ exports.login = async (req, res) => {
   const user = await User.findOne({
     email,
     role: "user",
+    status: true,
   });
   if (!user) {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid Credentials",
-    });
+    if (!user?.status) {
+      return res.status(401).json({
+        success: false,
+        message: "Please contact administrator",
+      });
+    } else {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid Credentials",
+      });
+    }
   }
 
   // const hashedPassword = await bcrypt.hash(
@@ -44,7 +52,7 @@ exports.login = async (req, res) => {
 
   const cartCount = await Cart.countDocuments({
     customerCode: user.customerCode,
-    cartToOrderStatus: false
+    cartToOrderStatus: false,
   });
 
   const token = generateToken(user);
@@ -63,7 +71,9 @@ exports.me = [
     try {
       const userId = req.user.id;
 
-      const user = await User.findById(userId).select("name email role customerCode");
+      const user = await User.findById(userId).select(
+        "name email role customerCode"
+      );
 
       if (!user) {
         return res.status(401).json({
@@ -79,7 +89,11 @@ exports.me = [
           name: user.name,
           email: user.email,
           role: user.role,
-          customerCode: user.customerCode,
+          country_name: user.country_name,
+          state: user.state,
+          city: user.city,
+          address: user.address,
+          phone: user.phone      
         },
       });
     } catch (error) {

@@ -16,3 +16,32 @@ exports.getAllCartDatas = async (req, res) => {
     });
   }
 };
+
+
+exports.updateCartDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const updatedCart = await Cart.findByIdAndUpdate(id, req.body, {
+      returnDocument: "after",
+      runValidators: true,
+    });
+
+    if (!updatedCart) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart item not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: updatedCart,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};

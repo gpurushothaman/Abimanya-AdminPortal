@@ -19,7 +19,7 @@ exports.login = async (req, res) => {
     email,
     role: "user",
     status: true,
-  });
+  }).select("+password");
   if (!user) {    
     return res.status(401).json({
       success: false,
@@ -50,10 +50,14 @@ exports.login = async (req, res) => {
 
   const token = generateToken(user);
 
+  // Remove password before sending response
+  const userResponse = user.toObject();
+  delete userResponse.password;
+
   res.json({
     success: true,
     token,
-    user,
+    userResponse,
     cartCount,
   });
 };

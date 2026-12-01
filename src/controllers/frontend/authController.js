@@ -72,7 +72,7 @@ exports.me = [
       const userId = req.user.id;
 
       const user = await User.findById(userId).select(
-        "name email role customerCode"
+        "name email role customerCode country_name state city address phone"
       );
 
       if (!user) {

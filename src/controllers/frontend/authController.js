@@ -20,18 +20,11 @@ exports.login = async (req, res) => {
     role: "user",
     status: true,
   });
-  if (!user) {
-    if (!user?.status) {
-      return res.status(401).json({
-        success: false,
-        message: "Please contact administrator",
-      });
-    } else {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid Credentials",
-      });
-    }
+  if (!user) {    
+    return res.status(401).json({
+      success: false,
+      message: "Invalid Credentials",
+    });    
   }
 
   // const hashedPassword = await bcrypt.hash(

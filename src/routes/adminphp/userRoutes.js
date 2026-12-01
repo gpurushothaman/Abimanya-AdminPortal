@@ -7,6 +7,6 @@ const {
 } = require("../../controllers/adminphp/userController");
 
 router.get("/", getAllUsers);
-router.put("/:id", updateUserDetails);
+router.put("/:customerCode", updateUserDetails);
 
 module.exports = router;

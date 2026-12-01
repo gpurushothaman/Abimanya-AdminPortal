@@ -2,7 +2,7 @@ const Cart = require("../../models/admin/Cart");
 
 exports.getAllCartDatas = async (req, res) => {
   try {
-    const cart = await Cart.find().sort({ createdAt: -1 });
+    const cart = await Cart.find().sort({ orderDate: -1 });
 
     res.status(200).json({
       success: true,

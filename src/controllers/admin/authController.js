@@ -7,10 +7,8 @@ exports.login = async (req, res) => {
 
   const { email, password } = req.body;
 
-  const user = await User.findOne({ email }).select(
-    "name email role customerCode country_name state city address phone"
-  );
-
+  const user = await User.findOne({ email });
+  
   if (!user) {
     return res.status(401).json({
       success: false,
@@ -37,10 +35,12 @@ exports.login = async (req, res) => {
   }
 
   const token = generateToken(user);
-
+ // Remove password before sending response
+ const userResponse = user.toObject();
+ delete userResponse.password;
   res.json({
     success: true,
     token,
-    user
+    userResponse
   });
 };

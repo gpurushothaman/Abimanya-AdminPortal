@@ -69,7 +69,7 @@ exports.me = [
       const userId = req.user.id;
 
       const user = await User.findById(userId).select(
-        "name email role customerCode country_name state city address phone"
+        "name email role customerCode country_name state city address phone pincode projectname"
       );
 
       if (!user) {
@@ -91,7 +91,9 @@ exports.me = [
           state: user.state,
           city: user.city,
           address: user.address,
-          phone: user.phone      
+          phone: user.phone,
+          pincode: user.pincode,
+          projectname: user.projectname     
         },
       });
     } catch (error) {
@@ -119,6 +121,8 @@ exports.register = async (req, res) => {
       address,
       password,
       confirm_password,
+      pincode,
+      projectname
     } = req.body;
 
     //Check required fields
@@ -133,7 +137,9 @@ exports.register = async (req, res) => {
       !city ||
       !address ||
       !password ||
-      !confirm_password
+      !confirm_password ||
+      !pincode ||
+      !projectname
     ) {
       return res.status(400).json({
         success: false,
@@ -220,6 +226,8 @@ exports.register = async (req, res) => {
       state: state.trim(),
       city: city.trim(),
       address: address.trim(),
+      pincode: pincode.trim(),
+      projectname: projectname.trim(),
       password: hashedPassword,
       customerCode: generateCustomerCode(),
     });
@@ -236,6 +244,13 @@ exports.register = async (req, res) => {
         phone: user.phone,
         role: user.role,
         status: user.status,
+        country: user.country_name,
+        city: user.city,
+        state: user.state,
+        pincode: user.pincode,
+        address: user.address,
+        projectname: user.projectname,
+        customerCode: user.customerCode
       },
     });
   } catch (error) {

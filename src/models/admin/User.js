@@ -18,6 +18,14 @@ const userSchema = new mongoose.Schema(
             trim: true
         },
 
+        projectname: {
+            type: String,
+            required: true,
+            trim: true,
+            minlength: 10,
+            maxlength: 100
+        },
+
         username: {
             type: String,
             required: true,
@@ -51,6 +59,12 @@ const userSchema = new mongoose.Schema(
         },
 
         city: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        pincode: {
             type: String,
             required: true,
             trim: true

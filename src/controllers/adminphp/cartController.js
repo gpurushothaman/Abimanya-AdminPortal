@@ -45,3 +45,26 @@ exports.updateCartDetails = async (req, res) => {
     });
   }
 };
+
+exports.deleteCartDetails = async (req, res) => {
+  try {
+    const deletedCart = await Cart.findByIdAndDelete(req.params.id);
+
+    if (!deletedCart) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Cart deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};

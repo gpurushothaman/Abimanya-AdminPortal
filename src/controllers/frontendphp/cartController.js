@@ -227,3 +227,32 @@ exports.getAllCartDatas = async (req, res) => {
     });
   }
 };
+
+exports.getCartDataById = async (req, res) => {
+  try {
+      const { id } = req.params;
+      console.log(id)
+
+      const cartData = await Cart.findById(id);
+
+      if (!cartData) {
+          return res.status(404).json({
+              success: false,
+              message: "Cart data not found"
+          });
+      }
+
+      res.status(200).json({
+          success: true,
+          data: cartData
+      });
+
+  } catch (error) {
+      console.log("ERROR =>", error);
+
+      res.status(500).json({
+          success: false,
+          message: error.message
+      });
+  }
+};

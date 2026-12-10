@@ -7,7 +7,8 @@ const {
   updateCartDetails,
   deleteCartDetails,
   bulkOrder,
-  getAllCartDatas
+  getAllCartDatas,
+  getCartDataById
 } = require("../../controllers/frontendphp/cartController");
 
 router.post(
@@ -21,6 +22,7 @@ router.post(
 );
 
 router.get("/", getCartDetails);
+router.get("/:id", getCartDataById);
 router.get("/all", getAllCartDatas);
 router.put("/:id", updateCartDetails);
 router.delete("/:id", deleteCartDetails);

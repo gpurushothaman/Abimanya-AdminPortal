@@ -3,9 +3,89 @@ const path = require("path");
 const crypto = require("crypto");
 const Cart = require("../../models/admin/Cart");
 
+// exports.addToCart = async (req, res) => {
+//   try {
+//     const {
+//       customerCode,
+//       title,
+//       description,
+//       quantity,
+//       price,
+//       frontImage,
+//       backImage,
+//       cartToOrderStatus,
+//     } = req.body;
+
+//     // Front image
+//     const frontImgMatch = frontImage.match(
+//       /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/
+//     );
+//     const backImgMatch = backImage.match(
+//       /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/
+//     );
+
+//     let frontImagePath = "";
+//     let backImagePath = "";
+//     if (frontImgMatch && backImgMatch) {
+//       const folder = path.join("src/assets/frontend/cart");
+
+//       fs.mkdirSync(folder, { recursive: true });
+
+//       //Front image
+//       const frontImgExtension =
+//         frontImgMatch[1] === "jpeg" ? "jpg" : frontImgMatch[1];
+//       const frontImageBuffer = Buffer.from(frontImgMatch[2], "base64");
+//       const frontImageName = crypto.randomUUID() + "." + frontImgExtension;
+//       frontImagePath = path
+//         .join(folder, frontImageName)
+//         .replace(/\\/g, "/")
+//         .replace(/^src\//, "");
+//       fs.writeFileSync(path.join(folder, frontImageName), frontImageBuffer);
+
+//       //Back image
+//       const backImgExtension =
+//         backImgMatch[1] === "jpeg" ? "jpg" : backImgMatch[1];
+//       const backImageBuffer = Buffer.from(backImgMatch[2], "base64");
+//       const backImageName = crypto.randomUUID() + "." + backImgExtension;
+//       backImagePath = path
+//         .join(folder, backImageName)
+//         .replace(/\\/g, "/")
+//         .replace(/^src\//, "");
+//       fs.writeFileSync(path.join(folder, backImageName), backImageBuffer);
+//     }
+
+//     // Save filename in MongoDB
+//     const product = await Cart.create({
+//       customerCode,
+//       title,
+//       description,
+//       quantity,
+//       price,
+//       frontImage: frontImagePath,
+//       backImage: backImagePath,
+//       cartToOrderStatus: cartToOrderStatus,
+//     });
+
+//     return res.status(201).json({
+//       success: true,
+//       message: "Order Placed successfully",
+//       data: product,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+
+
+
 exports.addToCart = async (req, res) => {
   try {
     const {
+      _id,
       customerCode,
       title,
       description,
@@ -16,61 +96,132 @@ exports.addToCart = async (req, res) => {
       cartToOrderStatus,
     } = req.body;
 
-    // Front image
-    const frontImgMatch = frontImage.match(
-      /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/
-    );
-    const backImgMatch = backImage.match(
-      /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/
-    );
-
     let frontImagePath = "";
     let backImagePath = "";
-    if (frontImgMatch && backImgMatch) {
-      const folder = path.join("src/assets/frontend/cart");
 
-      fs.mkdirSync(folder, { recursive: true });
+    const folder = path.join("src/assets/frontend/cart");
 
-      //Front image
-      const frontImgExtension =
-        frontImgMatch[1] === "jpeg" ? "jpg" : frontImgMatch[1];
-      const frontImageBuffer = Buffer.from(frontImgMatch[2], "base64");
-      const frontImageName = crypto.randomUUID() + "." + frontImgExtension;
-      frontImagePath = path
-        .join(folder, frontImageName)
+    fs.mkdirSync(folder, { recursive: true });
+
+    // Helper function to save base64 image
+    const saveImage = (image) => {
+      if (!image || !image.startsWith("data:image/")) {
+        return null;
+      }
+
+      const match = image.match(
+        /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/
+      );
+
+      if (!match) {
+        throw new Error("Invalid image format");
+      }
+
+      const extension =
+        match[1] === "jpeg" ? "jpg" : match[1];
+
+      const imageBuffer = Buffer.from(match[2], "base64");
+      const imageName = crypto.randomUUID() + "." + extension;
+
+      fs.writeFileSync(
+        path.join(folder, imageName),
+        imageBuffer
+      );
+
+      return path
+        .join(folder, imageName)
         .replace(/\\/g, "/")
         .replace(/^src\//, "");
-      fs.writeFileSync(path.join(folder, frontImageName), frontImageBuffer);
+    };
 
-      //Back image
-      const backImgExtension =
-        backImgMatch[1] === "jpeg" ? "jpg" : backImgMatch[1];
-      const backImageBuffer = Buffer.from(backImgMatch[2], "base64");
-      const backImageName = crypto.randomUUID() + "." + backImgExtension;
-      backImagePath = path
-        .join(folder, backImageName)
-        .replace(/\\/g, "/")
-        .replace(/^src\//, "");
-      fs.writeFileSync(path.join(folder, backImageName), backImageBuffer);
+    // Helper function to delete old image
+    const deleteImage = (imagePath) => {
+      if (!imagePath) return;
+
+      const fullPath = path.join("src", imagePath);
+
+      if (fs.existsSync(fullPath)) {
+        fs.unlinkSync(fullPath);
+      }
+    };
+
+    // EDIT OPERATION
+    if (_id) {
+      const existingProduct = await Cart.findById(_id);
+
+      if (!existingProduct) {
+        return res.status(404).json({
+          success: false,
+          message: "Cart item not found",
+        });
+      }
+
+      // Update front image only if new image is provided
+      if (frontImage && frontImage.startsWith("data:image/")) {
+        const newFrontImage = saveImage(frontImage);
+
+        deleteImage(existingProduct.frontImage);
+
+        frontImagePath = newFrontImage;
+      } else {
+        frontImagePath = existingProduct.frontImage;
+      }
+
+      // Update back image only if new image is provided
+      if (backImage && backImage.startsWith("data:image/")) {
+        const newBackImage = saveImage(backImage);
+
+        deleteImage(existingProduct.backImage);
+
+        backImagePath = newBackImage;
+      } else {
+        backImagePath = existingProduct.backImage;
+      }
+
+      const updatedProduct = await Cart.findByIdAndUpdate(
+        _id,
+        {
+          customerCode,
+          title,
+          description,
+          quantity,
+          price,
+          frontImage: frontImagePath,
+          backImage: backImagePath,
+          cartToOrderStatus,
+        },
+        { returnDocument: "after",
+        runValidators: true, }
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Cart updated successfully",
+        data: updatedProduct,
+      });
     }
 
-    // Save filename in MongoDB
+    // ADD OPERATION
+    frontImagePath = saveImage(frontImage);
+    backImagePath = saveImage(backImage);
+
     const product = await Cart.create({
       customerCode,
       title,
       description,
       quantity,
       price,
-      frontImage: frontImagePath,
-      backImage: backImagePath,
-      cartToOrderStatus: cartToOrderStatus,
+      frontImage: frontImagePath || "",
+      backImage: backImagePath || "",
+      cartToOrderStatus,
     });
 
     return res.status(201).json({
       success: true,
-      message: "Order Placed successfully",
+      message: "Cart added successfully",
       data: product,
     });
+
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -78,6 +229,7 @@ exports.addToCart = async (req, res) => {
     });
   }
 };
+
 
 exports.getCartDetails = async (req, res) => {
   try {

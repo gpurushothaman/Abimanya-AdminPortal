@@ -17,6 +17,11 @@ const cartSchema = new mongoose.Schema(
             required: true,            
         },
 
+        quotationData: {
+            type: String,
+            required: true,            
+        },
+
         quantity: {
             type: String,
             required: true    

@@ -8,12 +8,18 @@ const {
   deleteCartDetails,
   bulkOrder,
   getAllCartDatas,
-  getCartDataById
+  getCartDataById,
+  copyOrder
 } = require("../../controllers/frontendphp/cartController");
 
 router.post(
   "/",
   addToCart
+);
+
+router.post(
+  "/copy-order",
+  copyOrder
 );
 
 router.post(

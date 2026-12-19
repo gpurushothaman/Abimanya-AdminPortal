@@ -234,6 +234,97 @@ exports.addToCart = async (req, res) => {
 };
 
 
+
+exports.copyOrder = async (req, res) => {
+  try {
+    const { _id } = req.body;
+
+    if (!_id) {
+      return res.status(400).json({
+        success: false,
+        message: "Order ID is required",
+      });
+    }
+
+    // Find existing cart
+    const existingProduct = await Cart.findById(_id);
+
+    if (!existingProduct) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart item not found",
+      });
+    }
+
+    const folder = path.join("src/assets/frontend/cart");
+
+    fs.mkdirSync(folder, { recursive: true });
+
+    // Duplicate existing image
+    const duplicateImage = (imagePath) => {
+      if (!imagePath) return "";
+
+      const sourcePath = path.join("src", imagePath);
+
+      if (!fs.existsSync(sourcePath)) {
+        return "";
+      }
+
+      const extension = path.extname(sourcePath);
+      const newImageName = crypto.randomUUID() + extension;
+
+      const destinationPath = path.join(
+        folder,
+        newImageName
+      );
+
+      fs.copyFileSync(sourcePath, destinationPath);
+
+      return path
+        .join("assets/frontend/cart", newImageName)
+        .replace(/\\/g, "/");
+    };
+
+    // Create duplicate images
+    const newFrontImage = duplicateImage(
+      existingProduct.frontImage
+    );
+
+    const newBackImage = duplicateImage(
+      existingProduct.backImage
+    );
+
+    // Create new cart record
+    const newProduct = await Cart.create({
+      customerCode: existingProduct.customerCode,
+      title: existingProduct.title,
+      description: existingProduct.description,
+      quotationData: existingProduct.quotationData,
+      quantity: existingProduct.quantity,
+      price: existingProduct.price,
+
+      frontImage: newFrontImage,
+      backImage: newBackImage,
+
+      cartToOrderStatus: existingProduct.cartToOrderStatus,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Order copied successfully",
+      data: newProduct,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+
 exports.getCartDetails = async (req, res) => {
   try {
     const customerCode = req.query.customerCode;
